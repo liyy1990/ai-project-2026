@@ -9,8 +9,6 @@ spring:
         group: DEV_GROUP
   config:
     import:
-      # 所有 IP / 端口 / 密钥仅在 Nacos 中维护，本地不再保留 .env
-      # 本地开发配置：Nacos dataId = ai-rag-dev，group = DEV_GROUP
       - optional:nacos:ai-rag-dev?group=DEV_GROUP&refreshEnabled=true
 
 logging:

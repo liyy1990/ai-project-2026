@@ -4,14 +4,11 @@ server:
 spring:
   application:
     name: ai-rag
-  # 环境分支：dev=本地开发，test=阿里云 ECS 测试环境
-  # 各分支在 application-{profile}.yml 中声明要从 Nacos 拉取的 dataId
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   cloud:
     nacos:
-      # Nacos 服务发现：将本服务注册到 Nacos（服务名取 spring.application.name）
-      # 地址与账号密码属于敏感信息，统一通过环境变量 / 启动参数提供，不写入代码库
+      # Nacos 服务发现：将本服务注册到 Nacos
       discovery:
         server-addr: ${NACOS_ADDRESS}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
@@ -30,7 +27,7 @@ spring:
       max-file-size: 500MB
       max-request-size: 500MB
       enabled: true
-  # mysql 数据库配置：地址与账号密码统一由 Nacos / 环境变量下发
+  # mysql 数据库配置
   datasource:
     username: ${MYSQL_USERNAME:}
     password: ${MYSQL_PASSWORD:}
@@ -38,7 +35,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
   data:
-    # redis 配置：地址与密码统一由 Nacos / 环境变量下发
+    # redis 配置
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
@@ -59,11 +56,11 @@ spring:
           port: ${MILVUS_PORT}
         databaseName: ${MILVUS_DATABASE:default}
         collectionName: ${MILVUS_COLLECTION:vector_store}
-        embeddingDimension: 1024 # 与 text-embedding-v3 输出维度对齐（v3 支持 1024/768/512）
+        embeddingDimension: 1024 # 与 text-embedding-v3 输出维度对齐
         indexType: IVF_FLAT
         metricType: COSINE
         initializeSchema: true # 自动创建集合
-    # 向量模型配置（百炼 DashScope）
+    # 向量模型配置
     dashscope:
       api-key: ${DASHSCOPE_API_KEY:}
       embedding:
@@ -74,7 +71,7 @@ spring:
       api-key: ${TAVILY_API_KEY:}
 
 ai:
-  # ai 项目的 jwt 配置（密钥由 Nacos 下发，仓库内不保留任何密钥）
+  # ai 项目的 jwt 配置
   jwt:
     secret-key: ${JWT_SECRET_KEY}
     # 令牌有效期，4小时（单位：毫秒）
@@ -83,13 +80,12 @@ ai:
 
 aliyun:
   esc:
-    # 通过 SFTP 上传文件到 ECS 的配置（地址与账号密码由 Nacos / 环境变量下发）
+    # 通过 SFTP 上传文件到 ECS 的配置
     host: ${ALIYUN_HOST:}
     port: ${ALIYUN_PORT}
     username: ${ALIYUN_USERNAME:}
     password: ${ALIYUN_PASSWORD:}
     upload-path: ${ALIYUN_UPLOAD_PATH:/root/uploadfiles/ai-project-2026}
-    # 文件下载落地目录（容器内路径，默认使用系统临时目录）
     download-path: ${ALIYUN_DOWNLOAD_PATH:${java.io.tmpdir}/ai-rag-download}
 
 springdoc:
@@ -98,7 +94,7 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html # 自定义 UI 访问路径
   info:
-    title: "我的 Spring Boot 项目 API"
+    title: "我的 Spring AI 项目 API"
     description: "项目接口文档"
     version: "1.0.0"
     terms-of-service: "http://localhost:8989/swagger-ui/index.html"
