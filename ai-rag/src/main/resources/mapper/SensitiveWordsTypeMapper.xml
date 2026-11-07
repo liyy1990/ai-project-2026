@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ai.mapper.SensitiveWordsTypeMapper">
+    <resultMap id="BaseResultMap" type="com.ai.entity.SensitiveWordsType">
+        <id property="id" column="id" />
+        <result property="typeCode" column="type_code" />
+        <result property="typeName" column="type_name" />
+        <result property="createdUser" column="created_user" />
+        <result property="createdTime" column="created_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, type_code, type_name, created_user, created_time
+    </sql>
+
+    <delete id="removeByIds">
+        DELETE FROM ai_sensitive_words_type WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM ai_sensitive_words_type
+        ORDER BY created_time DESC
+    </select>
+</mapper>

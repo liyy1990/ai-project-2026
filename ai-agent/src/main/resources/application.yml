@@ -1,0 +1,165 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: ai-agent
+  # 环境分支：dev=本地开发，test=阿里云 ECS 测试环境
+  # 各分支在 application-{profile}.yml 中声明要从 Nacos 拉取的 dataId
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  cloud:
+    nacos:
+      # Nacos 服务发现：将本服务注册到 Nacos（服务名取 spring.application.name）
+      # 地址与账号密码属于敏感信息，统一通过环境变量 / 启动参数提供，不写入代码库
+      discovery:
+        server-addr: ${NACOS_ADDRESS}
+        # Nacos 2.x 默认命名空间 ID 为空字符串（控制台显示 public），不填即走默认命名空间
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      # Nacos 配置中心：dataId 由 profile 决定（dev=ai-agent-dev，test=ai-agent-test）
+      config:
+        server-addr: ${NACOS_ADDRESS}
+        file-extension: yaml
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+  # AOP 强制 CGLIB 代理：DashScopeChatModel 在 25+ 处按具体类型注入，
+  # 若用 JDK 动态代理会丢失具体类型，导致注入失败（TokenUsageAspect 切面需要此配置）
+  aop:
+    proxy-target-class: true
+  # 排除 Redisson 自动配置，由 RedisSaverConfig 手动创建 RedissonClient 并支持降级
+  autoconfigure:
+    exclude:
+      - org.redisson.spring.starter.RedissonAutoConfigurationV2
+  # 上传文件配置
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+      enabled: true
+  # mysql数据库配置：地址与账号密码统一由 Nacos / 环境变量下发
+  datasource:
+    username: ${MYSQL_USERNAME:}
+    password: ${MYSQL_PASSWORD:}
+    url: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT}/${MYSQL_DATABASE}?serverTimezone=UTC&characterEncoding=utf8&serverTimezone=GMT%2B8&useSSL=false&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+  data:
+    # redis配置：地址与密码统一由 Nacos / 环境变量下发（同时供 Redisson 自动配置 RedissonClient，供 RedisSaver 持久化 Agent 记忆）
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 1
+          max-wait: 10000ms
+  ai:
+    # dashscope配置
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:}
+      chat:
+        options:
+          model: qwen-plus
+      embedding:
+        options:
+          model: text-embedding-v3
+    # tavily配置
+    tavily:
+      api-key:  ${TAVILY_API_KEY:}
+    # MCP Server 配置：将 @Tool 工具通过 SSE 暴露为 MCP 服务（端点 /sse + /mcp/message），供 ai-finance 等 MCP Client 消费
+    mcp:
+      server:
+        enabled: true
+        name: ai-agent-mcp-server
+        version: 1.0.0
+        type: SYNC
+    # 向量数据库配置
+    vectorstore:
+      milvus:
+        client:
+          host: ${MILVUS_HOST}
+          port: ${MILVUS_PORT}
+        databaseName: ${MILVUS_DATABASE:default}
+        collectionName: ${MILVUS_COLLECTION:vector_store}
+        embeddingDimension: 1024 # 与 text-embedding-v3 输出维度对齐（v3 支持 1024/768/512）
+        indexType: IVF_FLAT
+        metricType: COSINE
+        initializeSchema: true # 自动创建集合
+
+ai:
+  # ai项目的jwt配置
+  jwt:
+    # 设置jwt签名加密时使用的秘钥（由 Nacos 下发，仓库内不保留任何密钥）
+    secret-key: ${JWT_SECRET_KEY}
+    # 设置jwt过期时间，默认4小时
+    expiration-time: 14400000
+    # 设置前端传递过来的令牌名称
+    token-name: authorization
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs # 自定义json文档路径
+  swagger-ui:
+    path: /swagger-ui.html # 自定义UI访问路径
+  info:
+    title: "我的 Spring Boot 项目 API"
+    description: "项目接口文档"
+    version: "1.0.0"
+    terms-of-service: "http://localhost:8080/swagger-ui/index.html"
+    contact:
+      name: "开发团队"
+      email: "dev@example.com"
+
+logging:
+  level:
+    com.agent: debug
+    com.ai.mapper: debug
+    com.github.pagehelper: debug
+    org.springframework.ai: DEBUG
+
+# 文件助手配置
+aliyun:
+  esc:
+    # 上传文件到服务器的配置（值取自环境变量，未设置时使用默认值保证应用可启动）
+    host: ${ALIYUN_HOST:}
+    port: ${ALIYUN_PORT}
+    username: ${ALIYUN_USERNAME:}
+    password: ${ALIYUN_PASSWORD:}
+    # 上传文件到服务器的路径
+    upload-path: /root/uploadfiles/ai-agent-files
+
+agent:
+  # Token 成本管控（仅监控）：分模型费率表，单位 元/1K tokens
+  token:
+    enabled: true
+    pricing:
+      qwen-max:
+        input: 0.04
+        output: 0.12
+      qwen-plus:
+        input: 0.0008
+        output: 0.002
+      qwen-turbo:
+        input: 0.0003
+        output: 0.0006
+    # 未配置模型的兜底费率
+    default-rate:
+      input: 0.04
+      output: 0.12
+  # Skills 配置
+  skills:
+    # 是否启用 SkillsAgent Bean（false 时不会创建 skillsReactAgent）
+    enabled: true
+    # skills 目录绝对路径（FileSystemSkillRegistry 会从此目录加载技能）
+    base-dir: ${AGENT_SKILLS_DIR:${user.dir}/../.trae/skills}
+    # ShellTool2 工作区根目录，限定 LLM 执行 shell 命令的范围
+    shell-workspace: ${AGENT_SHELL_WORKSPACE:${user.dir}/src/main/java/com/agent/skills/shells}
+    # 是否开启 ReactAgent 内部日志
+    enable-logging: true
+
+

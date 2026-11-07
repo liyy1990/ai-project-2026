@@ -1,0 +1,14 @@
+# 本地开发环境（profile=dev）：Nacos dataId = ai-finance-dev，group = DEV_GROUP
+spring:
+  cloud:
+    nacos:
+      # 开发环境统一使用 DEV_GROUP，与测试环境 DEFAULT_GROUP 隔离
+      discovery:
+        group: DEV_GROUP
+      config:
+        group: DEV_GROUP
+  config:
+    import:
+      # 所有 IP / 端口 / 密钥仅在 Nacos 中维护，本地不再保留 .env
+      # 本地开发配置：Nacos dataId = ai-finance-dev，group = DEV_GROUP
+      - optional:nacos:ai-finance-dev?group=DEV_GROUP&refreshEnabled=true

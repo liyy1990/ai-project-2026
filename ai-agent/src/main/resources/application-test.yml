@@ -1,0 +1,5 @@
+# 阿里云 ECS 测试环境（profile=test）：Nacos dataId = ai-agent-test
+spring:
+  config:
+    import:
+      - optional:nacos:ai-agent-test?group=DEFAULT_GROUP&refreshEnabled=true

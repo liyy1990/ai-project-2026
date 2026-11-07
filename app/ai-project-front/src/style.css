@@ -1,0 +1,60 @@
+:root {
+  --primary-blue: #1e5fff;
+  --primary-blue-light: #4785ff;
+  --primary-blue-dark: #0d47c9;
+  --bg-blue-gradient: linear-gradient(135deg, #1e3a8a 0%, #1e5fff 50%, #4785ff 100%);
+  --sidebar-bg: #001529;
+  --sidebar-bg-hover: #002140;
+  --sidebar-active: #1e5fff;
+  --header-bg: #ffffff;
+  --content-bg: #f0f2f5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  background-color: var(--content-bg);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--primary-blue);
+  --el-button-border-color: var(--primary-blue);
+  --el-button-hover-bg-color: var(--primary-blue-light);
+  --el-button-hover-border-color: var(--primary-blue-light);
+  --el-button-active-bg-color: var(--primary-blue-dark);
+  --el-button-active-border-color: var(--primary-blue-dark);
+}
+
+.el-menu-item.is-active,
+.el-sub-menu__title.is-active {
+  background-color: var(--sidebar-active) !important;
+}

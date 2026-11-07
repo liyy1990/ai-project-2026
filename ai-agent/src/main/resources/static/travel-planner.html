@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出行规划助手</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  .banner {
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+  }
+  .banner img { width: 100%; height: 180px; object-fit: cover; display: block; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  h1 { font-size: 20px; color: #1a2b4a; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #8a94a6; margin-bottom: 20px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: #5a6678; font-weight: 600; }
+  .field input, .field select {
+    padding: 10px 12px;
+    border: 1px solid #dfe5ee;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus { border-color: #3b82f6; }
+  .submit-btn {
+    grid-column: 1 / -1;
+    padding: 12px;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .submit-btn:hover { background: #2563eb; }
+  .submit-btn:disabled { background: #9db8e8; cursor: not-allowed; }
+  .result { display: none; }
+  .result.show { display: block; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a2b4a;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .weather-item {
+    background: #f6f9fd;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .weather-item .label { font-size: 12px; color: #8a94a6; margin-bottom: 4px; }
+  .weather-item .value { font-size: 16px; font-weight: 700; color: #1a2b4a; }
+  .route-meta {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #1a2b4a;
+  }
+  .route-meta strong { color: #3b82f6; }
+  .route-detail {
+    font-size: 13px;
+    color: #5a6678;
+    background: #f6f9fd;
+    border-radius: 10px;
+    padding: 12px;
+    max-height: 180px;
+    overflow-y: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+  .advice-list { list-style: none; }
+  .advice-list li {
+    font-size: 14px;
+    color: #1a2b4a;
+    padding: 8px 0 8px 22px;
+    position: relative;
+    border-bottom: 1px dashed #eef1f6;
+  }
+  .advice-list li:last-child { border-bottom: none; }
+  .advice-list li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 15px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #3b82f6;
+  }
+  .error-box {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .error-box.show { display: block; }
+  .loading { text-align: center; color: #8a94a6; font-size: 14px; padding: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="banner">
+    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=scenic%20travel%20journey%20banner%2C%20highway%20through%20mountains%20and%20city%20skyline%20at%20sunrise%2C%20blue%20sky%2C%20warm%20light%2C%20flat%20illustration%20style%2C%20clean%20and%20bright%2C%20suitable%20for%20travel%20planner%20website%20header&image_size=landscape_16_9" alt="出行规划">
+  </div>
+
+  <div class="card">
+    <h1>出行规划助手</h1>
+    <div class="subtitle">查天气 · 规划路线 · 生成出行建议</div>
+    <form id="planForm" class="form-grid">
+      <div class="field">
+        <label>出发地</label>
+        <input id="start" placeholder="如：北京" required>
+      </div>
+      <div class="field">
+        <label>目的地</label>
+        <input id="dest" placeholder="如：上海" required>
+      </div>
+      <div class="field">
+        <label>出行日期</label>
+        <input id="date" type="date" required>
+      </div>
+      <div class="field">
+        <label>出行方式</label>
+        <select id="mode">
+          <option value="driving">驾车</option>
+          <option value="transit">公共交通</option>
+          <option value="bicycling">骑行</option>
+          <option value="walking">步行</option>
+        </select>
+      </div>
+      <button class="submit-btn" id="submitBtn" type="submit">开始规划</button>
+    </form>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="result" id="result">
+    <div class="card">
+      <div class="card-title">🌤️ 目的地天气</div>
+      <div class="weather-grid">
+        <div class="weather-item">
+          <div class="label">天气</div>
+          <div class="value" id="wWeather">-</div>
+        </div>
+        <div class="weather-item">
+          <div class="label">温度</div>
+          <div class="value" id="wTemp">-</div>
+        </div>
+        <div class="weather-item">
+          <div class="label">风力</div>
+          <div class="value" id="wWind">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧭 路线方案</div>
+      <div class="route-meta">
+        <span>预计耗时：<strong id="rDuration">-</strong></span>
+        <span>方式：<strong id="rMode">-</strong></span>
+      </div>
+      <div class="route-detail" id="rDetail">-</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 出行建议</div>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const MODE_TEXT = { driving: '驾车', transit: '公共交通', bicycling: '骑行', walking: '步行' };
+
+document.getElementById('planForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const errorBox = document.getElementById('errorBox');
+  const result = document.getElementById('result');
+
+  errorBox.classList.remove('show');
+  result.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = '规划中...';
+
+  const payload = {
+    start: document.getElementById('start').value.trim(),
+    dest: document.getElementById('dest').value.trim(),
+    date: document.getElementById('date').value,
+    mode: document.getElementById('mode').value
+  };
+
+  try {
+    const resp = await fetch('/agent/v1/travelPlanner/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) {
+      const text = await resp.text();
+      throw new Error('请求失败(' + resp.status + ')：' + (text || '未知错误'));
+    }
+    const data = await resp.json();
+
+    document.getElementById('wWeather').textContent = data.weather?.weather ?? '-';
+    document.getElementById('wTemp').textContent =
+      data.weather ? data.weather.tempMin + '°C ~ ' + data.weather.tempMax + '°C' : '-';
+    document.getElementById('wWind').textContent = data.weather?.wind ?? '-';
+
+    document.getElementById('rDuration').textContent = data.route?.duration ?? '-';
+    document.getElementById('rMode').textContent = MODE_TEXT[data.mode] || data.mode;
+    document.getElementById('rDetail').textContent = data.route?.detail ?? '-';
+
+    const list = document.getElementById('adviceList');
+    list.innerHTML = '';
+    (data.advice || []).forEach(item => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      list.appendChild(li);
+    });
+
+    result.classList.add('show');
+  } catch (err) {
+    errorBox.textContent = err.message || '网络异常，请稍后重试';
+    errorBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '开始规划';
+  }
+});
+</script>
+</body>
+</html>

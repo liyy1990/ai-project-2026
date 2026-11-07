@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agent.mapper.TokenUsageRecordMapper">
+
+    <sql id="usageColumns">
+        id, scene, thread_id, model, prompt_tokens, completion_tokens, total_tokens, cost, create_time
+    </sql>
+
+    <!-- 调用明细分页（分页由 MybatisPlusInterceptor 拦截处理） -->
+    <select id="selectUsagePage" resultType="com.agent.pojo.entity.TokenUsageRecord">
+        SELECT
+        <include refid="usageColumns"/>
+        FROM token_usage_record
+        <where>
+            <if test="scene != null and scene != ''">
+                AND scene = #{scene}
+            </if>
+            <if test="model != null and model != ''">
+                AND model = #{model}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 区间汇总：按 场景+模型 分组 -->
+    <select id="selectRangeSummary" resultType="java.util.Map">
+        SELECT scene,
+               model,
+               COUNT(*)                        AS calls,
+               IFNULL(SUM(prompt_tokens), 0)     AS promptTokens,
+               IFNULL(SUM(completion_tokens), 0) AS completionTokens,
+               IFNULL(SUM(total_tokens), 0)      AS totalTokens,
+               IFNULL(SUM(cost), 0)              AS totalCost
+        FROM token_usage_record
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt; #{end}
+        GROUP BY scene, model
+    </select>
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ai.mapper.OperateLogMapper">
+    <resultMap id="BaseResultMap" type="com.ai.entity.OperateLog">
+        <id property="id" column="id" />
+        <result property="className" column="class_name" />
+        <result property="methodName" column="method_name" />
+        <result property="requestTime" column="request_time" />
+        <result property="requestParams" column="request_params" />
+        <result property="response" column="response" />
+        <result property="operateTime" column="operate_time" />
+        <result property="operateUser" column="operate_user" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,class_name,method_name,request_time,request_params,response,
+        operate_time,operate_user
+    </sql>
+     <sql id="where_condition">
+        <where>
+            <if test="className != null and className != ''">
+                AND class_name = #{className}
+            </if>
+            <if test="methodName != null and methodName != ''">
+                AND method_name = #{methodName}
+            </if>
+            <if test="requestParams != null and requestParams != ''">
+                AND request_params = #{requestParams}
+            </if>
+        </where>
+    </sql>
+
+    <delete id="removeByIds">
+        delete from ai_operate_log where id in
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(*) from ai_operate_log
+        <include refid="where_condition" />
+    </select>
+
+    <select id="queryList" parameterType="com.ai.pojo.dto.OperateLogDto" resultMap="BaseResultMap">
+        select * from ai_operate_log
+        <include refid="where_condition" />
+        order by operate_time desc
+        limit #{pageNum},#{pageSize}
+    </select>
+</mapper>

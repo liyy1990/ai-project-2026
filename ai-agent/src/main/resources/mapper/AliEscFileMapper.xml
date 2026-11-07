@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agent.mapper.AliEscFileMapper">
+    <resultMap id="BaseResultMap" type="com.agent.pojo.entity.AliEscFile">
+        <id property="id" column="id" />
+        <result property="fileType" column="file_type" />
+        <result property="fileName" column="file_name" />
+        <result property="url" column="url" />
+        <result property="vectorIds" column="vector_ids" />
+        <result property="createUser" column="create_user" />
+        <result property="updateUser" column="update_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,file_type,file_name,url,vector_ids,create_time,update_time,create_user,update_user,version
+    </sql>
+
+    <sql id="where_condition">
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="fileName != null and fileName != ''">
+                AND file_name LIKE CONCAT('%', #{fileName}, '%')
+            </if>
+            <if test="fileType != null and fileType != ''">
+                AND file_type = #{fileType}
+            </if>
+        </where>
+    </sql>
+
+    <delete id="removeByIds">
+        DELETE FROM ali_esc_file WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ali_esc_file
+        <include refid="where_condition" />
+    </select>
+
+    <!-- 按文件类型查询文件列表（招聘流程选择简历使用） -->
+    <select id="queryList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM ali_esc_file
+        WHERE file_type = #{fileType}
+        ORDER BY create_time DESC, id DESC
+    </select>
+    <select id="selectCountByFileName" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ali_esc_file WHERE file_name = #{fileName}
+    </select>
+
+    <!-- 按文件 ID 取简历元信息，用于定位向量库分块 -->
+    <select id="selectFileById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM ali_esc_file
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+</mapper>

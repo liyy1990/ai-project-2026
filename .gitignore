@@ -1,0 +1,16 @@
+# IDEA 配置文件
+.idea/
+*.iml
+# 编译输出目录
+target/
+out/
+# 日志文件
+*.log
+# 操作系统缓存
+.DS_Store
+# 环境变量配置
+.env
+# Nacos 配置模板包含 IP / 端口 / 密钥等敏感信息，不入库（真实配置只在 Nacos 服务端维护）
+deploy/nacos/*.yaml
+# 构建产物（Maven 打包时可能污染到 resources 目录）
+**/META-INF/MANIFEST.MF

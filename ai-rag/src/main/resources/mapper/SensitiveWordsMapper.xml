@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ai.mapper.SensitiveWordsMapper">
+    <resultMap id="BaseResultMap" type="com.ai.entity.SensitiveWords">
+        <id property="id" column="id" />
+        <result property="word" column="word" />
+        <result property="type" column="type" />
+        <result property="status" column="status" />
+        <result property="createdUser" column="created_user" />
+        <result property="updatedUser" column="updated_user" />
+        <result property="createdTime" column="created_time" />
+        <result property="updatedTime" column="updated_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, word, type, status, created_user, updated_user, created_time, updated_time
+    </sql>
+
+    <sql id="where_condition">
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="word != null and word != ''">
+                AND word LIKE CONCAT('%', #{word}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <delete id="removeByIds">
+        DELETE FROM ai_sensitive_words WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ai_sensitive_words
+        <include refid="where_condition" />
+    </select>
+
+    <select id="queryList" parameterType="com.ai.pojo.dto.SensitiveWordsDto" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM ai_sensitive_words
+        <include refid="where_condition" />
+        ORDER BY created_time DESC
+        LIMIT #{pageNum}, #{pageSize}
+    </select>
+</mapper>

@@ -1,0 +1,66 @@
+package com.ai.pojo.dto;
+
+import com.ai.pojo.dto.PageQueryDTO;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.*;
+
+@ToString
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserDto extends PageQueryDTO{
+    /**
+     * 主键
+     */
+    @TableId
+    private Integer id;
+
+    /**
+     * 姓名
+     */
+    private String name;
+
+    /**
+     * 用户名
+     */
+    private String userName;
+
+    /**
+     * 密码
+     */
+    private String password;
+
+    /**
+     * 手机号
+     */
+    private String phone;
+
+    /**
+     * 性别
+     */
+    private String sex;
+
+    /**
+     * 身份证号
+     */
+    private String idNumber;
+
+    /**
+     * 邮箱
+     */
+    private String email;
+
+    /**
+     * 状态 0：禁用 1：启用
+     */
+    private Integer status;
+
+    /**
+     * 角色 admin：管理员 Official：正式用户 casual：临时用户
+     */
+    private String role;
+
+
+}

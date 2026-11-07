@@ -1,0 +1,12 @@
+# 阿里云 ECS 测试环境（profile=test）：Nacos dataId = ai-rag-test
+# 启动方式：java -jar ai-rag-0.0.1-SNAPSHOT-exec.jar --spring.profiles.active=test
+# 容器部署：docker-compose 已通过 SPRING_PROFILES_ACTIVE=test 指定
+spring:
+  config:
+    import:
+      - optional:nacos:ai-rag-test?group=DEFAULT_GROUP&refreshEnabled=true
+
+logging:
+  level:
+    com.ai.mapper: info
+    com.github.pagehelper: info
