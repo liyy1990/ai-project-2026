@@ -61,16 +61,10 @@ const routes = [
         meta: { title: 'RAG对话', icon: 'ChatDotRound' }
       },
       {
-        path: 'finance-knowledge',
-        name: 'FinanceKnowledge',
-        component: () => import('@/views/FinanceKnowledge.vue'),
-        meta: { title: '金融知识库', icon: 'Reading' }
-      },
-      {
         path: 'finance-chat',
         name: 'FinanceChat',
         component: () => import('@/views/FinanceChat.vue'),
-        meta: { title: '金融助手对话', icon: 'ChatDotRound' }
+        meta: { title: '金融助手', icon: 'ChatDotRound' }
       },
       {
         path: 'finance-agent',

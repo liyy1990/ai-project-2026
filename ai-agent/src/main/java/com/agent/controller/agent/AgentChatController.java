@@ -2,6 +2,7 @@ package com.agent.controller.agent;
 
 import com.agent.common.constant.ApplicationConstant;
 import com.agent.common.utils.HookUtils;
+import com.agent.service.AiRagUpstreamService;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
 import com.alibaba.cloud.ai.graph.RunnableConfig;
 import com.alibaba.cloud.ai.graph.agent.ReactAgent;
@@ -32,20 +33,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class AgentChatController {
     private final DashScopeChatModel chatModel;
     private final HookUtils hookUtils;
+    private final AiRagUpstreamService aiRagUpstreamService;
     private final String SYSTEM_PROMPT = """
             你是一个智能AI助手，可以根据用户的问题进行聊天。
             你只能回答中文。
             """;
 
-    public AgentChatController(DashScopeChatModel chatModel, HookUtils hookUtils) {
+    public AgentChatController(DashScopeChatModel chatModel, HookUtils hookUtils, AiRagUpstreamService aiRagUpstreamService) {
         this.chatModel = chatModel;
         this.hookUtils = hookUtils;
+        this.aiRagUpstreamService = aiRagUpstreamService;
     }
 
     @PostMapping("/chat")
     @Operation(summary = "聊天",description = "根据用户问题进行聊天")
     public String chat(@RequestParam("userQuestion") String userQuestion,
                        @RequestParam("threadId") String threadId) {
+        // 热门词实时统计
+        aiRagUpstreamService.accumulateHotWords(userQuestion, "AGENT");
         // 创建消息压缩 Hook
         SummarizationHook summarizationHook = hookUtils.summarizationHook(chatModel);
         // 使用消息压缩 Hook 创建 ReactAgent

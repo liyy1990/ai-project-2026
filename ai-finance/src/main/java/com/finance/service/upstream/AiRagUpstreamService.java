@@ -54,4 +54,23 @@ public class AiRagUpstreamService {
         }
         return new ArrayList<>();
     }
+
+    /**
+     * 调用 ai-rag 热门词累加接口（失败不影响主流程）。
+     *
+     * @param message      用户提问
+     * @param businessType 业务类型（FINANCE_RAG / FINANCE_AGENT）
+     */
+    public void accumulateHotWords(String message, String businessType) {
+        if (message == null || message.isBlank()) {
+            return;
+        }
+        try {
+            // 用 URI 变量让 RestTemplate 自动编码，避免手动 URLEncoder 导致双重编码
+            String url = ragBaseUrl + "/api/v1/hotWord/accumulate?message={message}&businessType={businessType}";
+            restTemplate.postForEntity(url, null, String.class, message, businessType);
+        } catch (Exception e) {
+            log.warn("[ai-finance] 调 ai-rag 热门词累加接口失败，忽略: {}", e.getMessage());
+        }
+    }
 }

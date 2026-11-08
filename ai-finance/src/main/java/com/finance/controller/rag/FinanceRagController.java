@@ -27,15 +27,18 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestController
 @RequestMapping("/finance/v1/rag")
-@Tag(name = "FinanceRagController", description = "金融知识库 RAG 对话")
+@Tag(name = "FinanceRagController", description = "金融助手 RAG 对话")
 public class FinanceRagController {
+
+    /** 金融模块对应的知识库类型编码（与 ai-rag FileTypeEnum.finance_file 一致） */
+    private static final String FINANCE_FILE_TYPE = "03";
 
     private static final String SYSTEM_PROMPT_TEMPLATE =
             """
-            你是金融知识库 AI 助手。请严格基于以下参考资料回答用户问题；
-            若参考资料不足以支撑结论，请明确告知用户"根据当前知识库无法确定"，不要自行编造。
-            回答末尾以"📚 参考：[来源列表]"的形式列出溯源来源（文件名 + 分类）。
-            
+            你是金融助手。请严格基于以下参考资料回答用户问题；
+            若参考资料不足以支撑结论，请明确告知用户"根据当前金融知识库无法确定"，不要自行编造。
+            回答末尾以"📚 参考：[来源列表]"的形式列出溯源来源（文件名）。
+
             参考资料：
             {context}
             """;
@@ -66,7 +69,10 @@ public class FinanceRagController {
             return Flux.just(hitMsg);
         }
 
-        // 2) 向量检索（MVP 纯向量检索，Rerank 留 TODO 后续接入 BM25+RRF 混合检索时一起上）
+        // 热门词实时统计
+        aiRagUpstreamService.accumulateHotWords(message, "FINANCE_RAG");
+
+        // 2) 向量检索：仅从"金融模块"类型的知识库文档中检索（fileType == 03）
         List<Document> topDocs;
         try {
             topDocs = vectorStore.similaritySearch(
@@ -74,6 +80,7 @@ public class FinanceRagController {
                             .query(message)
                             .topK(5)
                             .similarityThreshold(0.1f)
+                            .filterExpression("fileType == '" + FINANCE_FILE_TYPE + "'")
                             .build());
         } catch (Exception e) {
             log.error("[ai-finance][RAG] 向量检索失败", e);
@@ -83,13 +90,12 @@ public class FinanceRagController {
         List<Document> reranked = topDocs;
 
         if (reranked.isEmpty()) {
-            return Flux.just("抱歉，当前知识库中没有找到与您问题相关的金融资料。");
+            return Flux.just("抱歉，当前金融知识库中没有找到与您问题相关的资料。");
         }
 
-        // 4) 组装 sources 引用
+        // 4) 组装 sources 引用（ai-rag 上传时写入了 fileName 元数据）
         String context = reranked.stream()
-                .map(d -> "- [" + d.getMetadata().getOrDefault("fileName", "unknown")
-                        + "/" + d.getMetadata().getOrDefault("category", "") + "] " + d.getText())
+                .map(d -> "- [" + d.getMetadata().getOrDefault("fileName", "unknown") + "] " + d.getText())
                 .collect(Collectors.joining("\n"));
 
         String sources = reranked.stream()

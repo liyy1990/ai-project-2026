@@ -7,6 +7,7 @@ import com.ai.constant.ApplicationConstant;
 import com.ai.entity.SensitiveWords;
 import com.ai.enums.RagPromptEnums;
 import com.ai.enums.RedisKeyEnum;
+import com.ai.service.HotWordService;
 import com.ai.service.RedisService;
 import com.ai.service.SensitiveWordsService;
 import com.alibaba.cloud.ai.dashscope.rerank.DashScopeRerankModel;
@@ -60,6 +61,9 @@ public class AIRagController {
     @Autowired
     private SensitiveWordsService sensitiveWordsService; // 敏感词
 
+    @Autowired
+    private HotWordService hotWordService; // 热门词
+
     public static final String DEFAULT_SYSTEM_PROMPT = """
             你是一个AI智能助手，你的任务是根据用户的问题，从数据库中检索相关的信息。
             用户问题：{user_question}
@@ -107,6 +111,8 @@ public class AIRagController {
                 return Flux.just("包含敏感词：" + sensitiveWord.getWord());
             }
         }
+        // 热门词实时统计（异步不阻塞主流程）
+        hotWordService.accumulate(message, "RAG");
         return dealNormalRagQuery(sources, message, topic);
     }
 

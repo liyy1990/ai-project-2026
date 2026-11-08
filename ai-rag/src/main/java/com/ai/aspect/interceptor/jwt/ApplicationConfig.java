@@ -39,6 +39,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/v1/user/login",
                         "/api/v1/user/register",
+                        "/api/v1/hotWord/accumulate",
+                        "/api/v1/hotWord/getList",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html"
@@ -50,6 +52,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/v1/user/login",
                         "/api/v1/user/register",
+                        "/api/v1/hotWord/accumulate",
+                        "/api/v1/hotWord/getList",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html"

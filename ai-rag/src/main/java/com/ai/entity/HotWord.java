@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 import java.util.Date;
 
 /**
- *
+ * 热门词
  */
-//@TableName(value ="ai_hot_word")
+@TableName(value = "ai_hot_word")
 @Data
 @Builder
 @NoArgsConstructor

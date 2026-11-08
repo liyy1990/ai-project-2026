@@ -80,6 +80,8 @@ public class KnowledgeController {
                     Map<String, Object> metadata = document.getMetadata();
                     metadata.put("version", fileVersion);
                     metadata.put("currDate", DateUtils.format(new Date()));
+                    metadata.put("fileType", fileType);
+                    metadata.put("fileName", filename);
                 }
                 // 分块 文档
                 List<Document> chunks = tokenTextSplitter.apply(documents);

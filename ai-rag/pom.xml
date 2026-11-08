@@ -132,6 +132,13 @@
 			<artifactId>fastjson</artifactId>
 		</dependency>
 
+		<!-- jieba 中文分词（热门词分析） -->
+		<dependency>
+			<groupId>com.huaban</groupId>
+			<artifactId>jieba-analysis</artifactId>
+			<version>1.0.2</version>
+		</dependency>
+
 		<!-- jsch 文件上传 -->
 		<dependency>
 			<groupId>com.jcraft</groupId>

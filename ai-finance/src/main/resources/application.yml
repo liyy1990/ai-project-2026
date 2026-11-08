@@ -57,7 +57,7 @@ spring:
           host: ${MILVUS_HOST}
           port: ${MILVUS_PORT}
         database-name: ${MILVUS_DATABASE:default}
-        collection-name: ${FINANCE_MILVUS_COLLECTION:finance_vector_store}
+        collection-name: ${FINANCE_MILVUS_COLLECTION:vector_store}
         embedding-dimension: 1024
         index-type: IVF_FLAT
         metric-type: COSINE # 相似度算法：COSINE / L2 / IP

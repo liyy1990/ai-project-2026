@@ -10,6 +10,7 @@ import com.alibaba.cloud.ai.graph.checkpoint.BaseCheckpointSaver;
 import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
 import com.finance.aspect.FinanceLoggerRecord;
 import com.finance.core.tools.CreditQuotaTool;
+import com.finance.service.upstream.AiRagUpstreamService;
 import com.finance.core.tools.ProductInfoQueryTool;
 import com.finance.core.tools.RiskRuleValidateTool;
 import io.swagger.v3.oas.annotations.Operation;
@@ -56,6 +57,7 @@ public class FinanceAgentController {
     private final CreditQuotaTool creditQuotaTool;
     private final RiskRuleValidateTool riskRuleValidateTool;
     private final ProductInfoQueryTool productInfoQueryTool;
+    private final AiRagUpstreamService aiRagUpstreamService;
     /** ai-agent MCP Server 远程工具（MCP Client 未启用时为 null，Agent 退化为本地工具） */
     private final ToolCallbackProvider mcpToolCallbackProvider;
 
@@ -64,12 +66,14 @@ public class FinanceAgentController {
                                   CreditQuotaTool creditQuotaTool,
                                   RiskRuleValidateTool riskRuleValidateTool,
                                   ProductInfoQueryTool productInfoQueryTool,
+                                  AiRagUpstreamService aiRagUpstreamService,
                                   ObjectProvider<ToolCallbackProvider> mcpToolCallbackProvider) {
         this.chatModel = chatModel;
         this.checkpointSaver = checkpointSaver;
         this.creditQuotaTool = creditQuotaTool;
         this.riskRuleValidateTool = riskRuleValidateTool;
         this.productInfoQueryTool = productInfoQueryTool;
+        this.aiRagUpstreamService = aiRagUpstreamService;
         this.mcpToolCallbackProvider = mcpToolCallbackProvider.getIfAvailable();
         if (this.mcpToolCallbackProvider != null) {
             String mcpToolNames = Arrays.stream(this.mcpToolCallbackProvider.getToolCallbacks())
@@ -90,6 +94,9 @@ public class FinanceAgentController {
                        @RequestParam(value = "threadId", required = false, defaultValue = "default") String threadId) {
 
         log.info("[ai-finance][Agent] threadId={}, userQuestion={}", threadId, userQuestion);
+
+        // 热门词实时统计
+        aiRagUpstreamService.accumulateHotWords(userQuestion, "FINANCE_AGENT");
 
         // 构造 ReactAgent：methodTools 注入 @Component 工具 Bean，由框架自动推导 ToolDefinition
         Builder builder = ReactAgent.builder()

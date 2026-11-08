@@ -15,7 +15,7 @@
           </div>
           <el-tag type="success" effect="light" size="small" style="margin-top: 10px;">
             <el-icon style="margin-right: 2px;"><Reading /></el-icon>
-            数据源：finance_vector_store
+            数据源：金融模块知识库
           </el-tag>
         </el-card>
 

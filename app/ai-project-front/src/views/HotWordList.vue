@@ -60,21 +60,11 @@
             <el-tag type="danger" effect="plain">{{ row.countNum }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="businessType" label="业务类型" width="150" align="center">
+        <el-table-column label="占比" width="120" align="center" sortable :sort-method="(a, b) => getPercentage(a.countNum) - getPercentage(b.countNum)">
           <template #default="{ row }">
-            <el-tag :type="getBusinessTagType(row.businessType)" size="small">
-              {{ row.businessType || '-' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="占比" width="200" align="center">
-          <template #default="{ row }">
-            <el-progress
-              :percentage="getPercentage(row.countNum)"
-              :color="getProgressColor(row.countNum)"
-              :stroke-width="14"
-              :text-inside="true"
-            />
+            <span :style="{ color: getProgressColor(getPercentage(row.countNum)), fontWeight: 600 }">
+              {{ getPercentage(row.countNum) }}%
+            </span>
           </template>
         </el-table-column>
       </el-table>
@@ -131,30 +121,19 @@ const top10Data = computed(() => {
     .slice(0, 10)
 })
 
-const maxCount = computed(() => {
-  if (dataList.value.length === 0) return 1
-  return Math.max(...dataList.value.map(d => d.countNum || 0), 1)
+// 所有热门词出现次数之和
+const totalCount = computed(() => {
+  return dataList.value.reduce((sum, d) => sum + (d.countNum || 0), 0) || 1
 })
 
 function getPercentage(countNum) {
-  return Math.round(((countNum || 0) / maxCount.value) * 100)
+  return Math.round(((countNum || 0) / totalCount.value) * 1000) / 10
 }
 
-function getProgressColor(countNum) {
-  const pct = getPercentage(countNum)
-  if (pct >= 70) return '#f56c6c'
-  if (pct >= 40) return '#e6a23c'
+function getProgressColor(pct) {
+  if (pct >= 20) return '#f56c6c'
+  if (pct >= 10) return '#e6a23c'
   return '#409eff'
-}
-
-function getBusinessTagType(type) {
-  const typeMap = {
-    'chat': '',
-    'search': 'success',
-    'upload': 'warning',
-    'default': 'info'
-  }
-  return typeMap[type] || 'info'
 }
 
 function handleSearch() {

@@ -21,6 +21,8 @@ public class ApplicationConstant {
 
     //热词KEY
     public static final String HOT_WORD_CACHE = "hot_word_cache_key";
+    // 热词 ZSet（实时计数，score 为词频）
+    public static final String HOT_WORD_ZSET = "hot_word_zset";
     //RAG主题KEY
     public static final String RAG_TOPIC_CACHE = "rag_topic_cache_key";
 }

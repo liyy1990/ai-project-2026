@@ -230,12 +230,14 @@ const MAX_FILE_SIZE = 100 * 1024 * 1024
 // 文件类型选项（与后端 FileTypeEnum 保持一致）
 const FILE_TYPE_OPTIONS = [
   { code: '01', label: '知识库' },
-  { code: '02', label: '简历' }
+  { code: '02', label: '简历' },
+  { code: '03', label: '金融模块' }
 ]
 
 const FILE_TYPE_TAG_MAP = {
   '01': 'primary',
-  '02': 'success'
+  '02': 'success',
+  '03': 'warning'
 }
 
 // Tika 支持的文件扩展名

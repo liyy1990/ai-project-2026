@@ -41,6 +41,10 @@
             <el-icon><TrendCharts /></el-icon>
             <template #title>热词管理</template>
           </el-menu-item>
+          <el-menu-item index="/token-usage">
+            <el-icon><Coin /></el-icon>
+            <template #title>Token成本</template>
+          </el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="rag-manage">
           <template #title>
@@ -77,13 +81,9 @@
             <el-icon><SwitchButton /></el-icon>
             <template #title>断点续跑</template>
           </el-menu-item>
-          <el-menu-item index="/finance-knowledge">
-            <el-icon><Reading /></el-icon>
-            <template #title>金融知识库</template>
-          </el-menu-item>
           <el-menu-item index="/finance-chat">
             <el-icon><ChatDotRound /></el-icon>
-            <template #title>金融助手对话</template>
+            <template #title>金融助手</template>
           </el-menu-item>
           <el-menu-item index="/finance-agent">
             <el-icon><Cpu /></el-icon>
@@ -110,10 +110,6 @@
           <el-menu-item index="/hr-recruitment">
             <el-icon><Briefcase /></el-icon>
             <template #title>HR招聘</template>
-          </el-menu-item>
-          <el-menu-item index="/token-usage">
-            <el-icon><Coin /></el-icon>
-            <template #title>Token成本</template>
           </el-menu-item>
         </el-sub-menu>
       </el-menu>
@@ -206,11 +202,11 @@ const activeMenu = computed(() => route.path)
 const currentRouteMeta = computed(() => route.meta)
 
 // 刷新页面时自动展开当前路由所属的二级菜单
-const basicSubMenus = ['/users', '/operate-logs', '/sensitive-words', '/hot-words']
+const basicSubMenus = ['/users', '/operate-logs', '/sensitive-words', '/hot-words', '/token-usage']
 const ragSubMenus = ['/knowledge', '/rag-chat']
 const financeReactSubMenus = ['/finance-react/loan-panel', '/finance-react/observability', '/finance-react/audit', '/finance-react/checkpoint',
-  '/finance-knowledge', '/finance-chat', '/finance-agent']
-const agentSubMenus = ['/agent-chat', '/agent-small-tools', '/sql-agent', '/hr-recruitment', '/token-usage']
+  '/finance-chat', '/finance-agent']
+const agentSubMenus = ['/agent-chat', '/agent-small-tools', '/sql-agent', '/hr-recruitment']
 const defaultOpeneds = computed(() => {
   const list = []
   if (basicSubMenus.includes(route.path)) list.push('basic-manage')

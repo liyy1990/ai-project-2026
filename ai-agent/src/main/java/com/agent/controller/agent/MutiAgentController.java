@@ -1,5 +1,6 @@
 package com.agent.controller.agent;
 
+import com.agent.service.AiRagUpstreamService;
 import com.alibaba.cloud.ai.graph.OverAllState;
 import com.alibaba.cloud.ai.graph.agent.flow.agent.SequentialAgent;
 import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
@@ -35,11 +36,16 @@ public class MutiAgentController {
     @Qualifier("sequential_agent")
     private SequentialAgent sequentialAgent;
 
+    @Autowired
+    private AiRagUpstreamService aiRagUpstreamService;
+
 
     @PostMapping("/financialAgent")
     @Operation(summary = "金融市场Agent", description = "顺序执行多个Agent，生成专业的专业的金融市场报告")
     public String financialAgent(@RequestParam("userQuestion") String userQuestion,
                                   @org.springframework.web.bind.annotation.RequestParam("threadId") String threadId) {
+        // 热门词实时统计
+        aiRagUpstreamService.accumulateHotWords(userQuestion, "AGENT");
         try {
             Optional<OverAllState> result = sequentialAgent.invoke(userQuestion);
             if (!result.isPresent()) {

@@ -3,6 +3,7 @@ package com.ai.service;
 import com.ai.enums.RedisKeyEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -111,6 +112,29 @@ public class RedisService {
     
     public Boolean sIsMember(String key, Object value) {
         return redisTemplate.opsForSet().isMember(key, value);
+    }
+
+    // ZSet（有序集合）操作 —— 用于热门词实时计数
+
+    /**
+     * ZSet 成员分数自增（用于热词频次累加）
+     */
+    public Double zIncrBy(String key, Object value, double delta) {
+        return redisTemplate.opsForZSet().incrementScore(key, value, delta);
+    }
+
+    /**
+     * ZSet 按分数倒序取 TopN（带分数）
+     */
+    public Set<ZSetOperations.TypedTuple<Object>> zRevRangeWithScores(String key, long start, long end) {
+        return redisTemplate.opsForZSet().reverseRangeWithScores(key, start, end);
+    }
+
+    /**
+     * 删除 ZSet 中指定成员
+     */
+    public Long zRemove(String key, Object... values) {
+        return redisTemplate.opsForZSet().remove(key, values);
     }
 
     public List<String> keys(String pattern) {
