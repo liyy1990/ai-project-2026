@@ -90,6 +90,9 @@ spring:
 
 # === ai-finance 专属配置 ===
 ai:
+  # 多 API Key 并发分摊：额外 Key（逗号分隔），与 spring.ai.dashscope.api-key 一起轮询
+  dashscope:
+    api-keys: ${DASHSCOPE_API_KEYS:}
   jwt:
     secret-key: ${JWT_SECRET_KEY}
     token-name: Authorization

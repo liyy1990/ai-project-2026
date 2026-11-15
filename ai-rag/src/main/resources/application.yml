@@ -71,6 +71,9 @@ spring:
       api-key: ${TAVILY_API_KEY:}
 
 ai:
+  # 多 API Key 并发分摊：首个 Key 取 spring.ai.dashscope.api-key，这里配置额外的 Key（逗号分隔）
+  dashscope:
+    api-keys: ${DASHSCOPE_API_KEYS:}
   # ai 项目的 jwt 配置
   jwt:
     secret-key: ${JWT_SECRET_KEY}

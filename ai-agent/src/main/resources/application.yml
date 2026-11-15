@@ -88,6 +88,9 @@ spring:
         initializeSchema: true # 自动创建集合
 
 ai:
+  # 多 API Key 并发分摊：额外 Key（逗号分隔），与 spring.ai.dashscope.api-key 一起轮询
+  dashscope:
+    api-keys: ${DASHSCOPE_API_KEYS:}
   # ai项目的jwt配置
   jwt:
     # 设置jwt签名加密时使用的秘钥
