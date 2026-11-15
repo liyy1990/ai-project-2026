@@ -27,6 +27,20 @@ function safeParseJSON(text) {
   }
 }
 
+/**
+ * 构造 fetch 请求头：SSE 走原生 fetch，不经过 axios 拦截器，需手动携带令牌
+ * @param {Object} extra 额外的请求头
+ * @returns {Object} 合并了 authorization 的请求头
+ */
+export function authHeaders(extra = {}) {
+  const userStore = useUserStore()
+  const headers = { ...extra }
+  if (userStore.token) {
+    headers.authorization = 'Bearer ' + userStore.token
+  }
+  return headers
+}
+
 const service = axios.create({
   baseURL: '/api',
   timeout: 15000,

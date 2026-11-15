@@ -5,6 +5,8 @@
         <id property="id" column="id" />
         <result property="className" column="class_name" />
         <result property="methodName" column="method_name" />
+        <result property="operateType" column="operate_type" />
+        <result property="costMs" column="cost_ms" />
         <result property="requestTime" column="request_time" />
         <result property="requestParams" column="request_params" />
         <result property="response" column="response" />
@@ -13,7 +15,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,class_name,method_name,request_time,request_params,response,
+        id,class_name,method_name,operate_type,cost_ms,request_time,request_params,response,
         operate_time,operate_user
     </sql>
      <sql id="where_condition">
@@ -24,8 +26,11 @@
             <if test="methodName != null and methodName != ''">
                 AND method_name = #{methodName}
             </if>
+            <if test="operateType != null and operateType != ''">
+                AND operate_type = #{operateType}
+            </if>
             <if test="requestParams != null and requestParams != ''">
-                AND request_params = #{requestParams}
+                AND request_params like concat('%', #{requestParams}, '%')
             </if>
         </where>
     </sql>
@@ -45,7 +50,7 @@
     <select id="queryList" parameterType="com.ai.pojo.dto.OperateLogDto" resultMap="BaseResultMap">
         select * from ai_operate_log
         <include refid="where_condition" />
-        order by operate_time desc
+        order by request_time desc, id desc
         limit #{pageNum},#{pageSize}
     </select>
 </mapper>

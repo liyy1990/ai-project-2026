@@ -43,6 +43,9 @@ public class OperateLog implements Serializable {
     /** 耗时（毫秒）—— 新增字段，需 DB 同步加 cost_ms */
     private Long costMs;
 
+    /** 操作类型：EDIT 编辑类 / MODEL 模型访问类 —— 新增字段，需 DB 同步加 operate_type */
+    private String operateType;
+
     /** 操作时间 */
     private Date operateTime;
 

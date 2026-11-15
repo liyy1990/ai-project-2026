@@ -25,6 +25,7 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.milvus.MilvusSearchRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -63,6 +64,11 @@ public class AIRagController {
 
     @Autowired
     private HotWordService hotWordService; // 热门词
+
+    // 向量检索召回条数
+    private static final int RECALL_TOP_K = 8;
+    // IVF_FLAT 检索扫描的簇数量，默认 1 会严重漏召回
+    private static final int MILVUS_NPROBE = 32;
 
     public static final String DEFAULT_SYSTEM_PROMPT = """
             你是一个AI智能助手，你的任务是根据用户的问题，从数据库中检索相关的信息。
@@ -117,6 +123,26 @@ public class AIRagController {
     }
 
     /**
+     * 检索知识库片段
+     * IVF_FLAT 索引默认 nprobe=1，只扫描一个簇，容易漏召回；这里显式指定 nprobe 提升召回
+     */
+    private List<Document> retrieve(String message, List<String> sources) {
+        MilvusSearchRequest searchRequest = MilvusSearchRequest.milvusBuilder()
+                .query(message)
+                .similarityThreshold(0.1)
+                .topK(RECALL_TOP_K)
+                .filterExpression("source in " + JSON.toJSONString(sources))
+                .searchParamsJson("{\"nprobe\": " + MILVUS_NPROBE + "}")
+                .build();
+        List<Document> documents = vectorStore.similaritySearch(searchRequest);
+        if (CollectionUtils.isEmpty(documents)) {
+            return Collections.emptyList();
+        }
+        log.info("RAG 检索：topK={} nprobe={} 召回 {} 条", RECALL_TOP_K, MILVUS_NPROBE, documents.size());
+        return documents;
+    }
+
+    /**
      * 处理普通RAG查询
      * @param sources 数据源
      * @param message 用户问题
@@ -144,19 +170,11 @@ public class AIRagController {
                 .advisors(a -> a.param("userMessage", message))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, topic + BaseContext.getCurrentUserName()));
         if (!CollectionUtils.isEmpty(sources)) {
-            // 构建搜索请求
-            SearchRequest searchRequest = SearchRequest.builder()
-                    .query(message)
-                    .similarityThreshold(0.1).topK(5) // 相似度检索
-                    //筛选数据源,用户指定的文件都包含哪些向量文档
-                    .filterExpression("source in " + JSON.toJSONString(sources))
-                    .build();
-
-            requestSpec = requestSpec.system(a -> a.param("user_question",
-                            RagPromptEnums.rag_session_prompt.getPrompt()))
-                    .advisors(QuestionAnswerAdvisor.builder(vectorStore)
-                            .searchRequest(searchRequest)
-                            .build());
+            List<Document> documents = retrieve(message, sources);
+            requestSpec = requestSpec
+                    .system(a -> a.param("user_question", RagPromptEnums.rag_session_prompt.getPrompt()))
+                    // 将检索到的文档放入上下文，由 MetadataAwareQuestionAnswerAdvisor 拼装
+                    .advisors(a -> a.param(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS, documents));
         }
         Flux<String> content = requestSpec.stream().content();
         return content;

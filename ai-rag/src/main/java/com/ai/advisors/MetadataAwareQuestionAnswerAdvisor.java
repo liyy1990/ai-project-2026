@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
  */
 public class MetadataAwareQuestionAnswerAdvisor implements BaseAdvisor {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(MetadataAwareQuestionAnswerAdvisor.class);
+
     // 提示词：根据上下文和历史信息，不要使用外部知识，回答用户的问题。
     // 如果上下文和历史信息中没有用户的问题，就告诉用户不能回答用户的问题
     private static final PromptTemplate DEFAULT_PROMPT_TEMPLATE = new PromptTemplate("""
@@ -32,8 +34,9 @@ public class MetadataAwareQuestionAnswerAdvisor implements BaseAdvisor {
 			---------------------
 
 			Given the context and provided history information and not prior knowledge,
-			reply to the user comment. If the answer is not in the context, inform
-			the user that you can't answer the question.
+			reply to the user comment. Use every piece of context that is relevant to the question,
+			even if it only covers part of the question. Only if the context is completely
+			irrelevant to the question, inform the user that the answer is not in the knowledge base.
 			""");
 
     /**
@@ -50,6 +53,14 @@ public class MetadataAwareQuestionAnswerAdvisor implements BaseAdvisor {
 
         // 用户消息
         String userMessage = (String) chatClientRequest.context().get("userMessage");
+
+        if (log.isDebugEnabled()) {
+            log.debug("RAG 召回 {} 条：{}", CollectionUtils.isEmpty(documentList) ? 0 : documentList.size(),
+                    CollectionUtils.isEmpty(documentList) ? "[]" : documentList.stream()
+                            .map(d -> d.getMetadata().getOrDefault("source", "?") + "|" + d.getScore() + "|"
+                                    + d.getText().replaceAll("\\s+", " ").substring(0, Math.min(40, d.getText().length())))
+                            .collect(Collectors.joining(" ### ")));
+        }
 
         if (!CollectionUtils.isEmpty(documentList)) {
             String questionAnswerContext = documentList.stream().map(doc->doc.getText()+"\n文件来源："+doc.getMetadata().getOrDefault("source","unknown"))

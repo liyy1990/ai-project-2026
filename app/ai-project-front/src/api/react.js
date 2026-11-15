@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request, { authHeaders } from '@/utils/request'
 
 const reactBase = '/finance/v1/react'
 
@@ -16,7 +16,7 @@ const reactBase = '/finance/v1/react'
 export function startLoanApproval(data) {
   return fetch('/finance/v1/react/loan/start', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data)
   })
 }

@@ -106,7 +106,7 @@
 import { ref, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { EditPen, Warning, Connection } from '@element-plus/icons-vue'
-import { resumeHitl } from '@/api/react'
+import { resumeHitl, startLoanApproval } from '@/api/react'
 
 // 表单默认值：用户不修改时直接使用这些演示数据
 const DEFAULT_FORM = {
@@ -185,11 +185,7 @@ async function startApproval() {
       idCard: String(form.value.idCard ?? '').trim() || DEFAULT_FORM.idCard,
       mobile: String(form.value.mobile ?? '').trim() || DEFAULT_FORM.mobile
     }
-    const resp = await fetch('/finance/v1/react/loan/start', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
+    const resp = await startLoanApproval(payload)
     if (!resp.ok) throw new Error('HTTP ' + resp.status)
 
     // 从 response 的 header 或 body 里拿 runId —— 后端是异步返回，runId 在第一个事件里

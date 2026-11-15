@@ -87,6 +87,8 @@ public class RecruitmentController {
         SseEmitter emitter = new SseEmitter(180 * 1000L);// 3分钟超时
 
         List<String> completedNodes = new CopyOnWriteArrayList<>();
+        // 是否已命中 HITL 中断：命中后流结束属于"暂停"而不是"流程完成"，不能再推 complete
+        java.util.concurrent.atomic.AtomicBoolean interrupted = new java.util.concurrent.atomic.AtomicBoolean(false);
 
         Map<String, Object> inputState = recruitmentService.buildInputState(req);
         String threadId = "recruitment-sse-" + req.getCandidateName()+  "-" +System.currentTimeMillis();
@@ -101,6 +103,7 @@ public class RecruitmentController {
                             output.put("node", threadId);
                             output.put("threadId", threadId);
                             if (event instanceof InterruptionMetadata data) {
+                                interrupted.set(true);
                                 output.put("type", "interruption");
                                 output.put("node", data.node());
                                 output.put("metadata", data.metadata());
@@ -125,6 +128,13 @@ public class RecruitmentController {
                                 throw new RuntimeException("SSE 客户端连接已断开，终止后续推送 threadId=" + threadId);
                             }
                         }).doOnComplete(() -> {
+                            if (interrupted.get()) {
+                                // 命中 HITL：图已挂起等待人工输入，此处只结束 SSE 连接，
+                                // 不发送 complete（否则前端会把暂停误判为流程走完并跳到最终结果）
+                                log.info("[HR招聘全流程][SSE] 流程已中断，等待人工操作 threadId={}", threadId);
+                                emitter.complete();
+                                return;
+                            }
                             Map<String, Object> finalData = new HashMap<>();
                             finalData.put("type", "complete");
                             finalData.put("threadId", threadId);

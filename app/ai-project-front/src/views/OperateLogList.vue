@@ -18,6 +18,17 @@
             style="width: 180px"
           />
         </el-form-item>
+        <el-form-item label="操作类型">
+          <el-select
+            v-model="searchForm.operateType"
+            placeholder="全部类型"
+            clearable
+            style="width: 160px"
+          >
+            <el-option label="编辑类" value="EDIT" />
+            <el-option label="模型访问类" value="MODEL" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="请求参数">
           <el-input
             v-model="searchForm.requestParams"
@@ -58,6 +69,22 @@
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column prop="className" label="类名" min-width="160" show-overflow-tooltip />
         <el-table-column prop="methodName" label="方法名" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="operateType" label="操作类型" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.operateType === 'MODEL' ? 'primary' : 'warning'"
+              size="small"
+              effect="light"
+            >
+              {{ typeLabel(row.operateType) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="costMs" label="耗时" width="90" align="center">
+          <template #default="{ row }">
+            {{ row.costMs != null ? row.costMs + ' ms' : '-' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="requestParams" label="请求参数" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="cell-pre">{{ row.requestParams ? formatJson(row.requestParams) : '-' }}</span>
@@ -114,6 +141,12 @@
         <el-descriptions-item label="方法名">
           <code>{{ currentLog.methodName }}</code>
         </el-descriptions-item>
+        <el-descriptions-item label="操作类型">
+          {{ typeLabel(currentLog.operateType) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="耗时">
+          {{ currentLog.costMs != null ? currentLog.costMs + ' ms' : '-' }}
+        </el-descriptions-item>
         <el-descriptions-item label="操作人">
           {{ currentLog.operateUser }}
         </el-descriptions-item>
@@ -154,8 +187,19 @@ const selectedIds = ref([])
 const searchForm = reactive({
   className: '',
   methodName: '',
+  operateType: '',
   requestParams: ''
 })
+
+const OPERATE_TYPE_LABELS = {
+  EDIT: '编辑类',
+  MODEL: '模型访问类',
+  QUERY: '查询类'
+}
+
+function typeLabel(type) {
+  return OPERATE_TYPE_LABELS[type] || '-'
+}
 
 const pagination = reactive({
   pageNum: 1,
@@ -192,6 +236,7 @@ async function loadData() {
     }
     if (searchForm.className) body.className = searchForm.className
     if (searchForm.methodName) body.methodName = searchForm.methodName
+    if (searchForm.operateType) body.operateType = searchForm.operateType
     if (searchForm.requestParams) body.requestParams = searchForm.requestParams
     const res = await getOperateLogList(body)
     tableData.value = res.data?.data || []
@@ -221,6 +266,7 @@ function handleSearch() {
 function handleReset() {
   searchForm.className = ''
   searchForm.methodName = ''
+  searchForm.operateType = ''
   searchForm.requestParams = ''
   handleSearch()
 }

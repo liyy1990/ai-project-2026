@@ -29,6 +29,11 @@ public class OperateLogDto extends PageQueryDTO{
     private String methodName;
 
     /**
+     * 操作类型：EDIT 编辑类 / MODEL 模型访问类
+     */
+    private String operateType;
+
+    /**
      * 请求时间戳
      */
     private Date requestTime;

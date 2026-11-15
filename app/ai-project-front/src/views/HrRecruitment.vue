@@ -625,6 +625,9 @@ async function handleStart() {
     payload.resumeText = resumeText.value
   }
 
+  // 本轮流是否已命中 HITL 中断：命中后 SSE 结束属于流程暂停，不能当作流程完成
+  let interruptedInRun = false
+
   try {
     await startRecruitmentStream(payload, {
       onNode(evt) {
@@ -632,6 +635,7 @@ async function handleStart() {
         appendThinkingEvent(evt)
         currentRunningNode.value = evt.node
         if (evt.type === 'interruption') {
+          interruptedInRun = true
           // SSE 中断事件只带 node + threadId，业务字段需通过 /status 拉取
           const tid = evt.threadId
           if (tid) {
@@ -646,6 +650,8 @@ async function handleStart() {
         }
       },
       onComplete(evt) {
+        // 已中断的流程只是挂起，等人工提交后由审批接口继续推进，不能显示"流程结束"
+        if (interruptedInRun) return
         threadId.value = evt.threadId || ''
         appendThinkingEvent({ type: 'node', node: '__END__' })
         currentRunningNode.value = ''

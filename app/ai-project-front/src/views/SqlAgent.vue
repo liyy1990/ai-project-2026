@@ -103,6 +103,12 @@ import MarkdownIt from 'markdown-it'
 
 const md = new MarkdownIt({ html: false, breaks: true, linkify: true })
 
+// crypto.randomUUID 仅在安全上下文（HTTPS / localhost）可用，HTTP 访问时需降级
+function genId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID()
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
+}
+
 const inputText = ref('')
 const sessionId = ref('')
 const loading = ref(false)
@@ -110,7 +116,7 @@ const messages = ref([])
 const chatContainerRef = ref(null)
 
 function generateSessionId() {
-  sessionId.value = crypto.randomUUID()
+  sessionId.value = genId()
   ElMessage.success('已生成新的 Session ID')
 }
 
@@ -141,7 +147,7 @@ async function sendMessage() {
 
   // 添加用户消息
   messages.value.push({
-    _id: crypto.randomUUID(),
+    _id: genId(),
     role: 'user',
     content: text,
     time: now
@@ -161,7 +167,7 @@ async function sendMessage() {
     const now2 = new Date().toLocaleTimeString('zh-CN', { hour12: false })
     if (res && res.code !== undefined && res.code === 0 && res.data) {
       messages.value.push({
-        _id: crypto.randomUUID(),
+        _id: genId(),
         role: 'assistant',
         content: res.data,
         time: now2
@@ -173,21 +179,21 @@ async function sendMessage() {
     } else if (res && res.data) {
       // 直接返回了数据
       messages.value.push({
-        _id: crypto.randomUUID(),
+        _id: genId(),
         role: 'assistant',
         content: typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2),
         time: now2
       })
     } else if (res && res.message) {
       messages.value.push({
-        _id: crypto.randomUUID(),
+        _id: genId(),
         role: 'assistant',
         content: `查询失败：${res.message}`,
         time: now2
       })
     } else {
       messages.value.push({
-        _id: crypto.randomUUID(),
+        _id: genId(),
         role: 'assistant',
         content: '未返回有效结果',
         time: now2
@@ -197,7 +203,7 @@ async function sendMessage() {
     const now2 = new Date().toLocaleTimeString('zh-CN', { hour12: false })
     const errMsg = err?.response?.data?.message || err?.message || '请求失败'
     messages.value.push({
-      _id: crypto.randomUUID(),
+      _id: genId(),
       role: 'assistant',
       content: `请求异常：${errMsg}`,
       time: now2

@@ -53,6 +53,11 @@ public class AliyunEscUtil {
             return null;
         }
         // 连接 ECS
+        log.info("ECS SFTP 连接目标：{}@{}:{}，uploadPath={}，密码长度={}",
+                username, host, port, uploadPath, password == null ? 0 : password.length());
+        if (password == null || password.isBlank()) {
+            throw new IllegalStateException("ECS SFTP 密码未配置，请检查 Nacos 中 aliyun.esc.password");
+        }
         JSch jsch = new JSch();
         Session session = jsch.getSession(username, host, port);
         session.setPassword(password);
@@ -61,7 +66,14 @@ public class AliyunEscUtil {
         java.util.Properties config = new java.util.Properties();
         config.put("StrictHostKeyChecking", "no");
         session.setConfig(config);
-        session.connect();
+        try {
+            session.connect();
+        } catch (com.jcraft.jsch.JSchException e) {
+            if ("Auth fail".equals(e.getMessage())) {
+                throw new IllegalStateException("ECS SFTP 认证失败（username=" + username + "），请核对 aliyun.esc.username 与 password 是否为主机真实账号密码", e);
+            }
+            throw e;
+        }
 
         // 打开 SFTP 通道
         ChannelSftp channel = (ChannelSftp) session.openChannel("sftp");

@@ -53,6 +53,16 @@ public class OperateLog {
     private String response;
 
     /**
+     * 操作类型：EDIT 编辑类 / MODEL 模型访问类
+     */
+    private String operateType;
+
+    /**
+     * 耗时（毫秒）
+     */
+    private Long costMs;
+
+    /**
      * 操作时间
      */
     private LocalDate operateTime;

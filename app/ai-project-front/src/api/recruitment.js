@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request, { authHeaders } from '@/utils/request'
 
 const recruitBase = '/agent/v1/recruitment'
 
@@ -52,7 +52,7 @@ export async function startRecruitmentStream(data, callbacks = {}) {
   const { onNode, onComplete, onError } = callbacks
   const response = await fetch(`${recruitBase}/start`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    headers: authHeaders({ 'Content-Type': 'application/json', Accept: 'text/event-stream' }),
     body: JSON.stringify(data)
   })
   if (!response.ok) {

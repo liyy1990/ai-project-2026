@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request, { authHeaders } from '@/utils/request'
 
 const financeBase = '/finance/v1'
 
@@ -6,9 +6,7 @@ const financeBase = '/finance/v1'
 export function financeRagStream({ message, conversationId }) {
   return fetch(`${financeBase}/rag/ragSession?message=${encodeURIComponent(message)}&conversationId=${encodeURIComponent(conversationId || 'default')}`, {
     method: 'POST',
-    headers: {
-      'Authorization': localStorage.getItem('token') || ''
-    }
+    headers: authHeaders({ Accept: 'text/event-stream' })
   })
 }
 
