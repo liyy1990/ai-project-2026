@@ -60,7 +60,7 @@ spring:
       api-key: ${DASHSCOPE_API_KEY:}
       chat:
         options:
-          model: qwen-plus
+          model: qwen-turbo
       embedding:
         options:
           model: text-embedding-v3
