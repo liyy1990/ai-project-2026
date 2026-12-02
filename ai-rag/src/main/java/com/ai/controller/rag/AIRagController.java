@@ -66,7 +66,7 @@ public class AIRagController {
     private HotWordService hotWordService; // 热门词
 
     // 向量检索召回条数
-    private static final int RECALL_TOP_K = 8;
+    private static final int RECALL_TOP_K = 12;
     // IVF_FLAT 检索扫描的簇数量，默认 1 会严重漏召回
     private static final int MILVUS_NPROBE = 32;
 

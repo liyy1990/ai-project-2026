@@ -1,0 +1,32 @@
+{
+  "tag": "smoke",
+  "total": 6,
+  "success": 6,
+  "success_rate": 100.0,
+  "pass_rate": 100.0,
+  "num_recall_avg": 1.0,
+  "trigram_avg": 0.612,
+  "citation_rate": 100.0,
+  "citation_correct_rate": 100.0,
+  "false_refusal_rate": 0.0,
+  "unanswerable_refusal_rate": 0,
+  "latency_avg_ms": 4556,
+  "latency_p50_ms": 4115,
+  "latency_p95_ms": 6729,
+  "latency_p99_ms": 6793,
+  "latency_max_ms": 6809,
+  "by_type": {
+    "single_hop": {
+      "count": 6,
+      "pass_rate": 100.0,
+      "num_recall": 1.0
+    }
+  },
+  "by_scene": {
+    "金融合规": {
+      "count": 6,
+      "pass_rate": 100.0,
+      "num_recall": 1.0
+    }
+  }
+}

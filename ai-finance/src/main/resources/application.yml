@@ -70,6 +70,8 @@ spring:
       chat:
         options:
           model: qwen-turbo
+          # 限制单次生成的最大 token，压制长回答带来的长尾延迟
+          max-tokens: 600
           temperature: 0.7
       embedding:
         options:
@@ -77,7 +79,7 @@ spring:
     # MCP Client 配置
     mcp:
       client:
-        enabled: false
+        enabled: ${MCP_CLIENT_ENABLED:false}
         type: SYNC
         initialized: true
         toolcallback:
@@ -86,7 +88,8 @@ spring:
         sse:
           connections:
             ai-agent-mcp:
-              url: http://localhost:8081
+              # ai-agent 的 MCP Server 地址（SSE 端点为 /sse）
+              url: ${AGENT_MCP_URL:http://localhost:8081}
 
 # === ai-finance 专属配置 ===
 ai:

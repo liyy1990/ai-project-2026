@@ -65,29 +65,13 @@
             <el-icon><Promotion /></el-icon>
             <span>金融模块</span>
           </template>
+          <el-menu-item index="/finance/fund-plan">
+            <el-icon><Wallet /></el-icon>
+            <template #title>资金计划</template>
+          </el-menu-item>
           <el-menu-item index="/finance-react/loan-panel">
             <el-icon><VideoPlay /></el-icon>
             <template #title>运行面板</template>
-          </el-menu-item>
-          <el-menu-item index="/finance-react/observability">
-            <el-icon><DataLine /></el-icon>
-            <template #title>可观测</template>
-          </el-menu-item>
-          <el-menu-item index="/finance-react/audit">
-            <el-icon><Tickets /></el-icon>
-            <template #title>工具审计</template>
-          </el-menu-item>
-          <el-menu-item index="/finance-react/checkpoint">
-            <el-icon><SwitchButton /></el-icon>
-            <template #title>断点续跑</template>
-          </el-menu-item>
-          <el-menu-item index="/finance-chat">
-            <el-icon><ChatDotRound /></el-icon>
-            <template #title>金融助手</template>
-          </el-menu-item>
-          <el-menu-item index="/finance-agent">
-            <el-icon><Cpu /></el-icon>
-            <template #title>金融智能体</template>
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="agent-manage">
@@ -191,7 +175,7 @@ import {
   Aim, HomeFilled, User, Document, Reading, ChatDotRound,
   Warning, TrendCharts, Fold, Expand,
   ArrowDown, UserFilled, SwitchButton, Cpu, Tools, DataAnalysis, Briefcase,
-  Promotion, VideoPlay, DataLine, Tickets, Setting
+  Promotion, VideoPlay, DataLine, Tickets, Setting, Wallet
 } from '@element-plus/icons-vue'
 const route = useRoute()
 const router = useRouter()
@@ -204,8 +188,7 @@ const currentRouteMeta = computed(() => route.meta)
 // 刷新页面时自动展开当前路由所属的二级菜单
 const basicSubMenus = ['/users', '/operate-logs', '/sensitive-words', '/hot-words', '/token-usage']
 const ragSubMenus = ['/knowledge', '/rag-chat']
-const financeReactSubMenus = ['/finance-react/loan-panel', '/finance-react/observability', '/finance-react/audit', '/finance-react/checkpoint',
-  '/finance-chat', '/finance-agent']
+const financeReactSubMenus = ['/finance/fund-plan', '/finance-react/loan-panel']
 const agentSubMenus = ['/agent-chat', '/agent-small-tools', '/sql-agent', '/hr-recruitment']
 const defaultOpeneds = computed(() => {
   const list = []

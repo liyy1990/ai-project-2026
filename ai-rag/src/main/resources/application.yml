@@ -63,6 +63,10 @@ spring:
     # 向量模型配置
     dashscope:
       api-key: ${DASHSCOPE_API_KEY:}
+      # 限制单次生成的最大 token，压制长回答带来的长尾延迟
+      chat:
+        options:
+          max-tokens: 600
       embedding:
         options:
           model: text-embedding-v3

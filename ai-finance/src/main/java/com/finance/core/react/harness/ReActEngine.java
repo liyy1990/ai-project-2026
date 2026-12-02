@@ -37,7 +37,6 @@ import java.util.*;
  *   <li>{@link ContextWindowManager} —— 滑动窗口 + 智能摘要</li>
  *   <li>{@link ToolExecutionPipeline} —— 参数校验/限流/超时/截断/审计</li>
  *   <li>{@link HitlApprovalInterceptor} —— 高风险操作 HITL 拦截</li>
- *   <li>{@link ReActCheckpointService} —— 状态快照持久化</li>
  * </ul>
  *
  * <p><b>当前实现</b>：PLANNING 状态通过 LLM 返回结构化工具调用（{tool, args} JSON），
@@ -53,7 +52,6 @@ public class ReActEngine {
     private final HitlApprovalInterceptor hitlInterceptor;
     private final ContextWindowManager contextManager;
     private final CircuitBreaker breaker;
-    private final ReActCheckpointService checkpointService;
     private final ObjectMapper mapper = new ObjectMapper();
 
     /** 状态 → 事件回调（SSE 推送前端 / 审计表 / OTel） */
@@ -68,7 +66,6 @@ public class ReActEngine {
                        HitlApprovalInterceptor hitlInterceptor,
                        ContextWindowManager contextManager,
                        CircuitBreaker breaker,
-                       ReActCheckpointService checkpointService,
                        java.util.function.Consumer<ReActEvent> eventEmitter) {
         this.chatModel = chatModel;
         this.toolCallbacks = toolCallbacks == null ? List.of() : toolCallbacks;
@@ -76,7 +73,6 @@ public class ReActEngine {
         this.hitlInterceptor = hitlInterceptor;
         this.contextManager = contextManager;
         this.breaker = breaker;
-        this.checkpointService = checkpointService;
         this.eventEmitter = eventEmitter != null ? eventEmitter : e -> {};
     }
 
@@ -90,7 +86,6 @@ public class ReActEngine {
         activeRuns.put(runId, state);
         emit(ReActEvent.of("run.started", runId, 0, ReActState.PLANNING,
                 Map.of("userQuestion", userQuestion)));
-        checkpointService.save(runId, ReActState.PLANNING, messages);
         return state;
     }
 
@@ -132,7 +127,6 @@ public class ReActEngine {
                                 + "。请基于此错误重新规划下一步行动（修正参数 / 换工具 / 告知用户）。"));
                 state.currentState = ReActState.PLANNING;
             }
-            checkpointService.save(runId, state.currentState, state.messages);
         }
         return state.currentState;
     }

@@ -61,40 +61,16 @@ const routes = [
         meta: { title: 'RAG对话', icon: 'ChatDotRound' }
       },
       {
-        path: 'finance-chat',
-        name: 'FinanceChat',
-        component: () => import('@/views/FinanceChat.vue'),
-        meta: { title: '金融助手', icon: 'ChatDotRound' }
-      },
-      {
-        path: 'finance-agent',
-        name: 'FinanceAgent',
-        component: () => import('@/views/FinanceAgent.vue'),
-        meta: { title: '金融智能体', icon: 'Cpu' }
+        path: 'finance/fund-plan',
+        name: 'FundPlanList',
+        component: () => import('@/views/finance/FundPlanList.vue'),
+        meta: { title: '资金计划', icon: 'Wallet' }
       },
       {
         path: 'finance-react/loan-panel',
         name: 'LoanPanel',
         component: () => import('@/views/react/LoanPanel.vue'),
         meta: { title: '运行面板', icon: 'VideoPlay' }
-      },
-      {
-        path: 'finance-react/observability',
-        name: 'Observability',
-        component: () => import('@/views/react/Observability.vue'),
-        meta: { title: '可观测', icon: 'DataLine' }
-      },
-      {
-        path: 'finance-react/audit',
-        name: 'ReactAudit',
-        component: () => import('@/views/react/AuditLog.vue'),
-        meta: { title: '工具审计', icon: 'Tickets' }
-      },
-      {
-        path: 'finance-react/checkpoint',
-        name: 'Checkpoint',
-        component: () => import('@/views/react/Checkpoint.vue'),
-        meta: { title: '断点续跑', icon: 'SwitchButton' }
       },
       {
         path: 'agent-chat',

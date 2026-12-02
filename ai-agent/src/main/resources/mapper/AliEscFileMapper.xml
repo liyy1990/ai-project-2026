@@ -31,13 +31,6 @@
         </where>
     </sql>
 
-    <delete id="removeByIds">
-        DELETE FROM ali_esc_file WHERE id IN
-        <foreach item="id" collection="list" open="(" separator="," close=")">
-            #{id}
-        </foreach>
-    </delete>
-
     <select id="selectCount" resultType="java.lang.Integer">
         SELECT COUNT(*) FROM ali_esc_file
         <include refid="where_condition" />

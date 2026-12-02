@@ -61,6 +61,8 @@ spring:
       chat:
         options:
           model: qwen-turbo
+          # 限制单次生成的最大 token，压制长回答带来的长尾延迟
+          max-tokens: 600
       embedding:
         options:
           model: text-embedding-v3

@@ -56,34 +56,3 @@ export function listRuns() {
     timeout: 10000
   })
 }
-
-/** Checkpoint 列表查询（断点续跑） */
-export function listCheckpoints(runId) {
-  return request({
-    baseURL: '',
-    url: `${reactBase}/checkpoints/${runId}`,
-    method: 'get',
-    timeout: 10000
-  })
-}
-
-/** 工具审计日志查询 */
-export function listAuditLogs(params) {
-  return request({
-    baseURL: '',
-    url: `${reactBase}/audit/logs`,
-    method: 'get',
-    params,
-    timeout: 15000
-  })
-}
-
-/** ReAct 指标汇总 */
-export function getMetrics() {
-  return request({
-    baseURL: '',
-    url: `${reactBase}/observability/metrics`,
-    method: 'get',
-    timeout: 10000
-  })
-}

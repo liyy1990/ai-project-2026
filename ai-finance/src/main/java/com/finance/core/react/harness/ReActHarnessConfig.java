@@ -1,7 +1,6 @@
 package com.finance.core.react.harness;
 
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
-import com.alibaba.cloud.ai.graph.checkpoint.BaseCheckpointSaver;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finance.core.loan.tools.AntiFraudScoreTool;
 import com.finance.core.loan.tools.BusinessInfoTool;
@@ -79,17 +78,11 @@ public class ReActHarnessConfig {
     }
 
     @Bean
-    public ReActCheckpointService reactCheckpointService(BaseCheckpointSaver saver) {
-        return new ReActCheckpointService(saver);
-    }
-
-    @Bean
     public ReActEngine reactEngine(DashScopeChatModel chatModel,
                                    ToolExecutionPipeline pipeline,
                                    HitlApprovalInterceptor hitlInterceptor,
                                    ContextWindowManager contextManager,
                                    CircuitBreaker breaker,
-                                   ReActCheckpointService checkpointService,
                                    ReActEventBus eventBus,
                                    // 7 个 Mock 工具 Bean（@Component + @Tool 注解）
                                    CreditReportTool creditReportTool,
@@ -127,8 +120,8 @@ public class ReActHarnessConfig {
                         .map(cb -> cb.getToolDefinition().name())
                         .collect(Collectors.joining(", ")));
 
-        // EventEmitter 统一走 ReActEventBus（SSE / 审计 / OTel 订阅）
+        // EventEmitter 统一走 ReActEventBus（SSE 推送订阅）
         return new ReActEngine(chatModel, allCallbacks, pipeline, hitlInterceptor,
-                contextManager, breaker, checkpointService, eventBus::emit);
+                contextManager, breaker, eventBus::emit);
     }
 }

@@ -1,0 +1,67 @@
+{
+  "tag": "tune_v1",
+  "total": 250,
+  "success": 250,
+  "success_rate": 100.0,
+  "pass_rate": 97.6,
+  "num_recall_avg": 0.959,
+  "trigram_avg": 0.711,
+  "citation_rate": 96.4,
+  "citation_correct_rate": 96.4,
+  "false_refusal_rate": 0.0,
+  "unanswerable_refusal_rate": 90.0,
+  "latency_avg_ms": 7900,
+  "latency_p50_ms": 7137,
+  "latency_p95_ms": 15187,
+  "latency_p99_ms": 18485,
+  "latency_max_ms": 23904,
+  "by_type": {
+    "multi_hop": {
+      "count": 50,
+      "pass_rate": 96.0,
+      "num_recall": 0.933
+    },
+    "single_hop": {
+      "count": 175,
+      "pass_rate": 98.86,
+      "num_recall": 0.983
+    },
+    "trick_negative": {
+      "count": 15,
+      "pass_rate": 93.33,
+      "num_recall": 0.933
+    },
+    "unanswerable": {
+      "count": 10,
+      "pass_rate": 90.0,
+      "num_recall": 0.7
+    }
+  },
+  "by_scene": {
+    "AI技术": {
+      "count": 50,
+      "pass_rate": 98.0,
+      "num_recall": 0.95
+    },
+    "Java技术": {
+      "count": 50,
+      "pass_rate": 100.0,
+      "num_recall": 0.962
+    },
+    "仓储操作": {
+      "count": 50,
+      "pass_rate": 98.0,
+      "num_recall": 0.973
+    },
+    "美团客服": {
+      "count": 50,
+      "pass_rate": 92.0,
+      "num_recall": 0.91
+    },
+    "金融合规": {
+      "count": 50,
+      "pass_rate": 100.0,
+      "num_recall": 1.0
+    }
+  }
+}
